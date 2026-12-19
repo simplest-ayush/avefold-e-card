@@ -1,0 +1,763 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#f3f6f8">
+  <title>Ayush Kumar Chauhan — Profile</title>
+  <script>
+    // Apply the saved theme (or the device preference) before the page paints.
+    (() => {
+      let savedTheme = null;
+      try { savedTheme = localStorage.getItem('ayush-profile-theme'); } catch (_) { /* Storage can be disabled. */ }
+      const systemPrefersDark = window.matchMedia?.('(prefers-color-scheme: dark)').matches;
+      const validSavedTheme = savedTheme === 'light' || savedTheme === 'dark';
+      document.documentElement.dataset.theme = validSavedTheme ? savedTheme : (systemPrefersDark ? 'dark' : 'light');
+    })();
+  </script>
+  <style>
+    :root {
+      color-scheme: light;
+      --theme-duration: 700ms;
+      --theme-easing: cubic-bezier(.22, .61, .36, 1);
+      --page-bg: #f3f6f8;
+      --page-glow-light: #e5f2f1;
+      --page-glow-dark: #172b2e;
+      --card-bg: #ffffff;
+      --terminal-card-bg: #ffffff;
+      --text: #17252d;
+      --terminal-text: #17252d;
+      --muted: #5b6c75;
+      --terminal-muted: #5b6c75;
+      --accent: #087e79;
+      --accent-strong: #06645f;
+      --accent-soft: #e5f5f2;
+      --border: #dce5e8;
+      --terminal-border: #dce5e8;
+      --tag-bg: #eef4f5;
+      --tag-text: #31464d;
+      --terminal-field-bg: #f3f6f8;
+      --terminal-field-border: #cbd8dc;
+      --success: #087e79;
+      --shadow: 0 24px 70px rgba(21, 45, 54, .13), 0 4px 14px rgba(21, 45, 54, .06);
+      --control-shadow: 0 5px 18px rgba(21, 45, 54, .06);
+      --focus: #df7f34;
+      --dot-red: #e58c78;
+      --dot-yellow: #e5bd70;
+      --dot-green: #75c6a2;
+    }
+
+    :root[data-theme="dark"] {
+      color-scheme: dark;
+      --page-bg: #0d151a;
+      --card-bg: #172229;
+      --terminal-card-bg: #0b1217;
+      --text: #e9f1f2;
+      --terminal-text: #ecf4f5;
+      --muted: #acbdc2;
+      --terminal-muted: #a8bbc1;
+      --accent: #69d1c2;
+      --accent-strong: #8be2d4;
+      --accent-soft: #203b3c;
+      --border: #34454d;
+      --terminal-border: #2b3c44;
+      --tag-bg: #25353c;
+      --tag-text: #d2e2e4;
+      --terminal-field-bg: #080e12;
+      --terminal-field-border: #39515c;
+      --success: #82e0d2;
+      --shadow: 0 28px 75px rgba(0, 0, 0, .4), 0 4px 16px rgba(0, 0, 0, .2);
+      --control-shadow: 0 5px 18px rgba(0, 0, 0, .2);
+      --focus: #ffb56f;
+      --dot-red: #e58c78;
+      --dot-yellow: #e5bd70;
+      --dot-green: #75c6a2;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      transition-property: color, background-color, border-color, box-shadow, fill, stroke;
+      transition-duration: var(--theme-duration);
+      transition-timing-function: var(--theme-easing);
+    }
+
+    html { min-width: 320px; background: var(--page-bg); transition: background-color var(--theme-duration) var(--theme-easing); }
+
+    body {
+      min-height: 100vh;
+      min-height: 100svh;
+      margin: 0;
+      display: grid;
+      place-items: center;
+      padding: 24px 18px;
+      background-color: var(--page-bg);
+      isolation: isolate;
+      color: var(--text);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      transition: background-color var(--theme-duration) var(--theme-easing), color var(--theme-duration) var(--theme-easing);
+    }
+
+    /* Crossfade the soft page glow as the base page color animates. */
+    body::before, body::after {
+      position: fixed;
+      z-index: -1;
+      inset: 0;
+      pointer-events: none;
+      content: "";
+      transition: opacity var(--theme-duration) var(--theme-easing);
+    }
+
+    body::before { background: radial-gradient(ellipse at 50% 12%, var(--page-glow-light), transparent 58%); opacity: 1; }
+    body::after { background: radial-gradient(ellipse at 50% 12%, var(--page-glow-dark), transparent 58%); opacity: 0; }
+    :root[data-theme="dark"] body::before { opacity: 0; }
+    :root[data-theme="dark"] body::after { opacity: 1; }
+
+    button, a, input { font: inherit; }
+    button { color: inherit; }
+
+    .page-shell { width: min(100%, 430px); }
+
+    .topbar {
+      display: flex;
+      justify-content: flex-end;
+      margin-bottom: 14px;
+    }
+
+    .theme-toggle, .icon-button, .terminal-back {
+      border: 1px solid var(--border);
+      background: var(--card-bg);
+      color: var(--text);
+      cursor: pointer;
+      transition: background-color var(--theme-duration) var(--theme-easing), border-color var(--theme-duration) var(--theme-easing), color var(--theme-duration) var(--theme-easing), box-shadow var(--theme-duration) var(--theme-easing), transform .2s ease;
+    }
+
+    .theme-toggle {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      min-height: 42px;
+      padding: 0 14px;
+      border-radius: 999px;
+      box-shadow: var(--control-shadow);
+      font-size: .875rem;
+      font-weight: 650;
+    }
+
+    .theme-toggle:hover, .icon-button:hover, .terminal-back:hover { transform: translateY(-2px); }
+    .theme-toggle svg { width: 17px; height: 17px; transition: opacity 420ms var(--theme-easing), transform 520ms var(--theme-easing); }
+    .theme-toggle .icon-moon { position: absolute; left: 14px; opacity: 0; transform: rotate(-40deg) scale(.65); }
+    :root[data-theme="dark"] .theme-toggle .icon-sun { opacity: 0; transform: rotate(40deg) scale(.65); }
+    :root[data-theme="dark"] .theme-toggle .icon-moon { opacity: 1; transform: rotate(0) scale(1); }
+
+    .card-scene { perspective: 1400px; }
+
+    .profile-card {
+      position: relative;
+      min-height: 536px;
+      transform-style: preserve-3d;
+      transition: transform .7s cubic-bezier(.2, .72, .22, 1);
+    }
+
+    .profile-card.is-flipped { transform: rotateY(180deg); }
+
+    .card-face {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      border-radius: 28px;
+      box-shadow: var(--shadow);
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      transition: background-color var(--theme-duration) var(--theme-easing), border-color var(--theme-duration) var(--theme-easing), box-shadow var(--theme-duration) var(--theme-easing), color var(--theme-duration) var(--theme-easing);
+    }
+
+    .card-front {
+      display: flex;
+      flex-direction: column;
+      padding: 30px;
+      background: var(--card-bg);
+    }
+
+    .card-front::before {
+      position: absolute;
+      top: 0;
+      left: 30px;
+      width: 68px;
+      height: 4px;
+      border-radius: 0 0 8px 8px;
+      background: var(--accent);
+      content: "";
+    }
+
+    .identity { display: flex; align-items: center; gap: 17px; }
+
+    .avatar {
+      position: relative;
+      display: grid;
+      flex: 0 0 82px;
+      width: 82px;
+      height: 82px;
+      place-items: center;
+      border: 1px solid var(--border);
+      border-radius: 50%;
+      background: var(--accent-soft);
+      color: var(--accent-strong);
+      font-size: 1.55rem;
+      font-weight: 760;
+      letter-spacing: -.07em;
+    }
+
+    .avatar::after {
+      position: absolute;
+      right: 2px;
+      bottom: 3px;
+      width: 15px;
+      height: 15px;
+      border: 3px solid var(--card-bg);
+      border-radius: 50%;
+      background: var(--accent);
+      content: "";
+    }
+
+    .eyebrow {
+      margin: 0 0 6px;
+      color: var(--accent-strong);
+      font-size: .69rem;
+      font-weight: 760;
+      letter-spacing: .14em;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(1.45rem, 6vw, 1.85rem);
+      line-height: 1.12;
+      letter-spacing: -.055em;
+    }
+
+    .role { margin: 8px 0 0; color: var(--muted); font-size: .94rem; font-weight: 550; }
+
+    .divider { height: 1px; margin: 27px 0 22px; background: var(--border); }
+
+    .bio {
+      max-width: 34ch;
+      margin: 0;
+      color: var(--muted);
+      font-size: .98rem;
+      line-height: 1.65;
+    }
+
+    .section-label {
+      margin: 25px 0 12px;
+      color: var(--text);
+      font-size: .75rem;
+      font-weight: 750;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+    }
+
+    .skills { display: flex; flex-wrap: wrap; gap: 9px; margin: 0; padding: 0; list-style: none; }
+
+    .skill-tag {
+      display: inline-flex;
+      align-items: center;
+      min-height: 34px;
+      padding: 0 12px;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      background: var(--tag-bg);
+      color: var(--tag-text);
+      font-size: .83rem;
+      font-weight: 650;
+    }
+
+    .card-footer { margin-top: auto; padding-top: 26px; }
+
+    .social-links { display: flex; align-items: center; gap: 10px; }
+
+    .icon-button {
+      display: inline-flex;
+      width: 44px;
+      height: 44px;
+      align-items: center;
+      justify-content: center;
+      border-radius: 14px;
+      color: var(--muted);
+      text-decoration: none;
+    }
+
+    .icon-button svg { width: 19px; height: 19px; }
+    .icon-button:hover { border-color: var(--accent); color: var(--accent-strong); }
+
+    .footer-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: 17px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+    }
+
+    .copy-wrap { position: relative; }
+
+    .copy-button, .terminal-launch {
+      display: inline-flex;
+      min-height: 43px;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 0 14px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: transparent;
+      color: var(--text);
+      cursor: pointer;
+      font-size: .81rem;
+      font-weight: 700;
+      transition: background-color var(--theme-duration) var(--theme-easing), border-color var(--theme-duration) var(--theme-easing), color var(--theme-duration) var(--theme-easing), box-shadow var(--theme-duration) var(--theme-easing), transform .2s ease;
+    }
+
+    .copy-button:hover, .terminal-launch:hover { transform: translateY(-2px); border-color: var(--accent); }
+    .copy-button svg, .terminal-launch svg { width: 16px; height: 16px; }
+
+    .copy-status {
+      position: absolute;
+      bottom: calc(100% + 8px);
+      left: 50%;
+      padding: 6px 9px;
+      border-radius: 8px;
+      background: var(--text);
+      color: var(--card-bg);
+      font-size: .75rem;
+      font-weight: 700;
+      opacity: 0;
+      pointer-events: none;
+      transform: translate(-50%, 4px);
+      transition: opacity .2s ease, transform .2s ease;
+      white-space: nowrap;
+    }
+
+    .copy-status.is-visible { opacity: 1; transform: translate(-50%, 0); }
+    .terminal-launch { border-color: transparent; color: var(--accent-strong); }
+
+    .card-back {
+      display: flex;
+      flex-direction: column;
+      padding: 22px;
+      transform: rotateY(180deg);
+      background: var(--terminal-card-bg);
+      color: var(--terminal-text);
+      border-color: var(--terminal-border);
+    }
+
+    .terminal-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 1px 1px 15px;
+    }
+
+    .terminal-title { display: flex; align-items: center; gap: 9px; }
+    .terminal-dots { display: flex; gap: 5px; }
+    .terminal-dots span { width: 8px; height: 8px; border-radius: 50%; background: var(--terminal-muted); opacity: .65; }
+    .terminal-dots span:first-child { background: var(--dot-red); opacity: 1; }
+    .terminal-dots span:nth-child(2) { background: var(--dot-yellow); opacity: 1; }
+    .terminal-dots span:nth-child(3) { background: var(--dot-green); opacity: 1; }
+    .terminal-heading { margin: 0; color: var(--terminal-muted); font-size: .81rem; font-weight: 650; }
+
+    .terminal-back {
+      display: inline-flex;
+      min-height: 35px;
+      align-items: center;
+      gap: 6px;
+      padding: 0 10px;
+      border-color: var(--terminal-border);
+      border-radius: 10px;
+      background: transparent;
+      color: var(--terminal-text);
+      font-size: .74rem;
+      font-weight: 700;
+    }
+
+    .terminal-back svg { width: 14px; height: 14px; }
+
+    .terminal-screen {
+      display: flex;
+      flex: 1;
+      min-height: 0;
+      flex-direction: column;
+      overflow: hidden;
+      padding: 17px 15px 13px;
+      border: 1px solid var(--terminal-field-border);
+      border-radius: 15px;
+      background: var(--terminal-field-bg);
+    }
+
+    .terminal-output {
+      flex: 1;
+      min-height: 220px;
+      overflow-y: auto;
+      color: var(--terminal-muted);
+      font-family: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+      font-size: .78rem;
+      line-height: 1.65;
+      overflow-wrap: anywhere;
+      scrollbar-color: var(--terminal-field-border) transparent;
+    }
+
+    .terminal-output p { margin: 0 0 7px; white-space: pre-wrap; }
+    .terminal-output .command-echo { color: var(--terminal-text); }
+    .terminal-output .terminal-accent { color: var(--accent); }
+
+    .terminal-form {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding-top: 12px;
+      border-top: 1px solid var(--terminal-border);
+      color: var(--accent);
+      font-family: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+      font-size: .78rem;
+    }
+
+    .terminal-prompt { display: inline-flex; flex: 0 0 auto; align-items: center; gap: 7px; white-space: nowrap; }
+    .terminal-prompt::after {
+      width: 7px;
+      height: 14px;
+      background: var(--accent);
+      content: "";
+      animation: blink 1s steps(2, start) infinite;
+    }
+
+    @keyframes blink { to { visibility: hidden; } }
+
+    .terminal-input {
+      width: 100%;
+      min-width: 0;
+      padding: 2px 0;
+      border: 0;
+      outline: 0;
+      background: transparent;
+      color: var(--terminal-text);
+      caret-color: var(--accent);
+      font-family: inherit;
+      font-size: inherit;
+    }
+
+    .terminal-input::placeholder { color: var(--terminal-muted); opacity: .72; }
+    .terminal-hint { margin: 12px 2px 0; color: var(--terminal-muted); font-size: .7rem; }
+    .terminal-hint kbd { color: var(--terminal-text); font: inherit; font-weight: 700; }
+
+    :focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+    .terminal-input:focus-visible { outline-offset: 2px; border-radius: 3px; }
+
+    .visually-hidden {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    @media (min-width: 600px) {
+      body { padding: 40px 24px; }
+      .profile-card { min-height: 550px; }
+      .card-front { padding: 34px; }
+      .card-front::before { left: 34px; }
+      .card-back { padding: 25px; }
+    }
+
+    @media (max-width: 380px) {
+      body { padding: 18px 14px; }
+      .profile-card { min-height: 552px; }
+      .card-front { padding: 25px 22px; }
+      .card-front::before { left: 22px; }
+      .identity { gap: 13px; }
+      .avatar { flex-basis: 72px; width: 72px; height: 72px; }
+      .footer-actions { gap: 6px; }
+      .copy-button, .terminal-launch { padding-inline: 10px; font-size: .77rem; }
+      .card-back { padding: 17px; }
+      .terminal-output { font-size: .75rem; }
+    }
+
+    @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+      .profile-card:not(.is-flipped):hover { transform: translateY(-5px); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+    }
+  </style>
+  <script>
+    // Match browser chrome to the selected theme after its CSS variables are available.
+    document.querySelector('meta[name="theme-color"]').content = getComputedStyle(document.documentElement).getPropertyValue('--page-bg').trim();
+  </script>
+</head>
+<body>
+  <main class="page-shell">
+    <div class="topbar">
+      <button class="theme-toggle" id="themeToggle" type="button" aria-label="Switch to dark mode" aria-pressed="false">
+        <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="4"></circle><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"></path>
+        </svg>
+        <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M20.5 15.5A8.5 8.5 0 0 1 8.5 3.5 8.5 8.5 0 1 0 20.5 15.5Z"></path>
+        </svg>
+        <span id="themeLabel">Dark mode</span>
+      </button>
+    </div>
+
+    <section class="card-scene" aria-label="Personal profile card">
+      <article class="profile-card" id="profileCard">
+        <section class="card-face card-front" id="profileFront" aria-label="Profile">
+          <div class="identity">
+            <div class="avatar" aria-label="Ayush Kumar Chauhan initials AC">AC</div>
+            <div>
+              <p class="eyebrow">Personal profile</p>
+              <h1>Ayush Kumar Chauhan</h1>
+              <p class="role">Full-Stack Software Engineer</p>
+            </div>
+          </div>
+
+          <div class="divider" aria-hidden="true"></div>
+          <p class="bio">I build reliable backends and clean, responsive frontends.</p>
+
+          <h2 class="section-label">Technical skills</h2>
+          <ul class="skills" aria-label="Technical skills">
+            <li class="skill-tag">Java</li>
+            <li class="skill-tag">Spring Boot</li>
+            <li class="skill-tag">React</li>
+          </ul>
+
+          <footer class="card-footer">
+            <nav class="social-links" aria-label="Contact and social links">
+              <a class="icon-button" href="https://github.com/simplest-ayush" target="_blank" rel="noreferrer" aria-label="GitHub profile">
+                <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .9a11.1 11.1 0 0 0-3.51 21.63c.56.1.76-.24.76-.54v-2.08c-3.1.67-3.75-1.32-3.75-1.32-.51-1.3-1.24-1.65-1.24-1.65-1.01-.69.08-.68.08-.68 1.12.08 1.71 1.15 1.71 1.15 1 1.7 2.62 1.21 3.26.92.1-.72.39-1.21.71-1.49-2.48-.28-5.09-1.24-5.09-5.52 0-1.22.44-2.22 1.15-3-.12-.28-.5-1.42.11-2.96 0 0 .94-.3 3.05 1.15a10.6 10.6 0 0 1 5.55 0c2.11-1.45 3.05-1.15 3.05-1.15.61 1.54.23 2.68.11 2.96.72.78 1.15 1.78 1.15 3 0 4.29-2.61 5.23-5.1 5.51.4.35.76 1.03.76 2.08v3.08c0 .3.2.65.77.54A11.1 11.1 0 0 0 12 .9Z"></path></svg>
+              </a>
+              <a class="icon-button" href="https://www.linkedin.com/in/ayush-kumar-chauhan-655192265/" target="_blank" rel="noreferrer" aria-label="LinkedIn profile">
+                <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.45 2H3.55C2.69 2 2 2.68 2 3.52v16.96c0 .84.69 1.52 1.55 1.52h16.9c.86 0 1.55-.68 1.55-1.52V3.52c0-.84-.69-1.52-1.55-1.52ZM7.93 18.78H4.96V9.2h2.97v9.58ZM6.45 7.9a1.72 1.72 0 1 1 0-3.44 1.72 1.72 0 0 1 0 3.44Zm12.33 10.88h-2.97v-4.66c0-1.11-.02-2.54-1.55-2.54-1.55 0-1.79 1.21-1.79 2.46v4.74H9.5V9.2h2.85v1.31h.04c.4-.75 1.37-1.54 2.82-1.54 3.01 0 3.57 1.98 3.57 4.56v5.25Z"></path></svg>
+              </a>
+              <a class="icon-button" href="mailto:ujjwal301004@gmail.com" aria-label="Send email to Ayush">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"></rect><path d="m4 7 8 6 8-6"></path></svg>
+              </a>
+            </nav>
+
+            <div class="footer-actions">
+              <div class="copy-wrap">
+                <button class="copy-button" id="copyEmail" type="button" aria-describedby="copyStatus">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"></rect><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"></path></svg>
+                  Copy email
+                </button>
+                <span class="copy-status" id="copyStatus" role="status" aria-live="polite"></span>
+              </div>
+              <button class="terminal-launch" id="terminalLaunch" type="button" aria-label="Open terminal mode">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 17 5-5-5-5m7 10h9"></path></svg>
+                Terminal mode
+              </button>
+            </div>
+          </footer>
+        </section>
+
+        <section class="card-face card-back" id="terminalBack" aria-label="Interactive terminal" aria-hidden="true" inert>
+          <header class="terminal-top">
+            <div class="terminal-title">
+              <div class="terminal-dots" aria-hidden="true"><span></span><span></span><span></span></div>
+              <h2 class="terminal-heading">ayush — profile terminal</h2>
+            </div>
+            <button class="terminal-back" id="terminalBackButton" type="button" aria-label="Return to profile card">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5m7 7-7-7 7-7"></path></svg>
+              Profile
+            </button>
+          </header>
+
+          <div class="terminal-screen">
+            <div class="terminal-output" id="terminalOutput" role="log" aria-live="polite" aria-relevant="additions text" tabindex="0"></div>
+            <form class="terminal-form" id="terminalForm" autocomplete="off">
+              <label class="terminal-prompt" for="terminalInput">ayush@profile:~$</label>
+              <input class="terminal-input" id="terminalInput" name="command" type="text" spellcheck="false" autocapitalize="off" aria-label="Terminal command" placeholder="type a command…">
+            </form>
+          </div>
+          <p class="terminal-hint">Try <kbd>help</kbd> · Use <kbd>↑</kbd>/<kbd>↓</kbd> for history</p>
+        </section>
+      </article>
+    </section>
+  </main>
+
+  <script>
+    (() => {
+      const root = document.documentElement;
+      const themeToggle = document.getElementById('themeToggle');
+      const themeLabel = document.getElementById('themeLabel');
+      const card = document.getElementById('profileCard');
+      const front = document.getElementById('profileFront');
+      const back = document.getElementById('terminalBack');
+      const launchButton = document.getElementById('terminalLaunch');
+      const backButton = document.getElementById('terminalBackButton');
+      const input = document.getElementById('terminalInput');
+      const form = document.getElementById('terminalForm');
+      const output = document.getElementById('terminalOutput');
+      const copyButton = document.getElementById('copyEmail');
+      const copyStatus = document.getElementById('copyStatus');
+      const email = 'ujjwal301004@gmail.com';
+      const history = [];
+      let historyIndex = 0;
+      let copyTimer;
+
+      function updateThemeControls() {
+        const isDark = root.dataset.theme === 'dark';
+        themeToggle.setAttribute('aria-pressed', String(isDark));
+        themeToggle.setAttribute('aria-label', `Switch to ${isDark ? 'light' : 'dark'} mode`);
+        themeLabel.textContent = `${isDark ? 'Light' : 'Dark'} mode`;
+        document.querySelector('meta[name="theme-color"]').content = getComputedStyle(root).getPropertyValue('--page-bg').trim();
+      }
+
+      function setTheme(theme) {
+        const nextTheme = theme === 'dark' ? 'dark' : 'light';
+        root.dataset.theme = nextTheme;
+        updateThemeControls();
+        try { localStorage.setItem('ayush-profile-theme', nextTheme); } catch (_) { /* Keep the current theme for this visit. */ }
+      }
+
+      // Synchronize the label and browser chrome without saving a system default as a user choice.
+      updateThemeControls();
+
+      themeToggle.addEventListener('click', () => {
+        setTheme(root.dataset.theme === 'dark' ? 'light' : 'dark');
+      });
+
+      function setFlipped(flipped) {
+        card.classList.toggle('is-flipped', flipped);
+        front.setAttribute('aria-hidden', String(flipped));
+        front.inert = flipped;
+        back.setAttribute('aria-hidden', String(!flipped));
+        back.inert = !flipped;
+        if (flipped) input.focus({ preventScroll: true });
+        else launchButton.focus({ preventScroll: true });
+      }
+
+      launchButton.addEventListener('click', () => setFlipped(true));
+      backButton.addEventListener('click', () => setFlipped(false));
+
+      function addOutput(text, className = '') {
+        const line = document.createElement('p');
+        if (className) line.className = className;
+        line.textContent = text;
+        output.append(line);
+        output.scrollTop = output.scrollHeight;
+      }
+
+      function runCommand(rawCommand) {
+        const command = rawCommand.trim().toLowerCase();
+        if (!command) return;
+        addOutput(`ayush@profile:~$ ${rawCommand.trim()}`, 'command-echo');
+        switch (command) {
+          case 'help':
+            addOutput('Available commands: help, about, skills, contact, theme, clear', 'terminal-accent');
+            break;
+          case 'about':
+            addOutput('I build reliable backends and clean, responsive frontends.');
+            break;
+          case 'skills':
+            addOutput('Java · Spring Boot · React');
+            break;
+          case 'contact':
+            addOutput('GitHub: github.com/simplest-ayush · LinkedIn: linkedin.com/in/ayush-kumar-chauhan-655192265 · Email: ' + email);
+            break;
+          case 'theme':
+            setTheme(root.dataset.theme === 'dark' ? 'light' : 'dark');
+            addOutput(`Theme switched to ${root.dataset.theme} mode.`, 'terminal-accent');
+            break;
+          case 'clear':
+            output.replaceChildren();
+            return;
+          default:
+            addOutput(`command not found: ${rawCommand.trim()}`);
+        }
+      }
+
+      addOutput('Welcome to Ayush’s profile terminal.', 'terminal-accent');
+      addOutput('Type “help” to see the available commands.');
+
+      form.addEventListener('submit', (event) => {
+        event.preventDefault();
+        const command = input.value.trim();
+        if (!command) return;
+        history.push(command);
+        historyIndex = history.length;
+        runCommand(command);
+        input.value = '';
+      });
+
+      input.addEventListener('keydown', (event) => {
+        if (event.key === 'ArrowUp') {
+          event.preventDefault();
+          if (history.length && historyIndex > 0) {
+            historyIndex -= 1;
+            input.value = history[historyIndex];
+            input.setSelectionRange(input.value.length, input.value.length);
+          }
+        } else if (event.key === 'ArrowDown') {
+          event.preventDefault();
+          if (historyIndex < history.length - 1) {
+            historyIndex += 1;
+            input.value = history[historyIndex];
+          } else {
+            historyIndex = history.length;
+            input.value = '';
+          }
+        }
+      });
+
+      async function copyToClipboard(text) {
+        // Prefer the modern API. If it is blocked, try the legacy copy command.
+        if (navigator.clipboard && window.isSecureContext) {
+          try {
+            await navigator.clipboard.writeText(text);
+            return;
+          } catch (_) { /* Continue to the legacy fallback. */ }
+        }
+
+        const temporaryInput = document.createElement('textarea');
+        temporaryInput.value = text;
+        temporaryInput.setAttribute('readonly', '');
+        temporaryInput.style.position = 'fixed';
+        temporaryInput.style.opacity = '0';
+        document.body.append(temporaryInput);
+        temporaryInput.select();
+        let copied = false;
+        try { copied = document.execCommand('copy'); } finally { temporaryInput.remove(); }
+        if (!copied) throw new Error('Copy command unavailable');
+      }
+
+      async function copyEmail() {
+        try {
+          await copyToClipboard(email);
+          copyStatus.textContent = 'Copied!';
+          copyStatus.classList.add('is-visible');
+          window.clearTimeout(copyTimer);
+          copyTimer = window.setTimeout(() => copyStatus.classList.remove('is-visible'), 2000);
+        } catch (_) {
+          copyStatus.textContent = 'Copy unavailable';
+          copyStatus.classList.add('is-visible');
+          window.clearTimeout(copyTimer);
+          copyTimer = window.setTimeout(() => {
+            copyStatus.classList.remove('is-visible');
+            copyStatus.textContent = 'Copied!';
+          }, 2000);
+        }
+      }
+
+      copyButton.addEventListener('click', copyEmail);
+    })();
+  </script>
+</body>
+</html>
